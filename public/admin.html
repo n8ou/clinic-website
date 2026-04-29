@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الحجوزات | عيادة نور الخير</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #0d9488;
+            --primary-dark: #0f766e;
+            --bg-main: #f3f4f6;
+            --text-main: #1f2937;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-main); }
+        h1, h2 { font-family: 'Cairo', sans-serif; }
+        
+        .header { background: white; padding: 20px 40px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { color: var(--primary-dark); font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        .header .btn-logout { background: #ef4444; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; display: none; }
+        
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        
+        /* Login Form */
+        #login-section { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); max-width: 400px; margin: 100px auto; text-align: center; }
+        #login-section h2 { margin-bottom: 20px; }
+        #login-section input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #d1d5db; border-radius: 5px; font-size: 1rem; text-align: center;}
+        #login-section button { background: var(--primary-color); color: white; width: 100%; border: none; padding: 12px; border-radius: 5px; cursor: pointer; font-size: 1.1rem; font-family: 'Cairo', sans-serif;}
+        
+        /* Dashboard */
+        #dashboard-section { display: none; }
+        
+        .stats { display: flex; gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 10px; flex: 1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center; border-bottom: 4px solid var(--primary-color); }
+        .stat-card h3 { font-size: 1.1rem; color: #6b7280; margin-bottom: 10px; }
+        .stat-card .number { font-size: 2.5rem; font-weight: bold; color: var(--primary-dark); }
+        
+        table { width: 100%; background: white; border-radius: 10px; overflow: hidden; border-collapse: collapse; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        th, td { padding: 15px 20px; text-align: right; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f9fafb; font-weight: 600; color: #4b5563; font-family: 'Cairo', sans-serif;}
+        tr:hover { background: #f9fafb; }
+        
+        .badge { display: inline-block; padding: 5px 10px; background: #e0f2fe; color: #0284c7; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
+        
+        .today-row { background-color: #ecfdf5 !important; }
+        .future-row { background-color: #eff6ff !important; }
+        .past-row { background-color: #f9fafb !important; opacity: 0.7; }
+        .btn-delete { color: #ef4444; background: none; border: none; cursor: pointer; padding: 5px; font-size: 1.1rem; transition: 0.2s; }
+        .btn-delete:hover { color: #b91c1c; transform: scale(1.1); }
+        
+        @media (max-width: 768px) {
+            .stats { flex-direction: column; }
+            table { display: block; overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1><i class="fa-solid fa-tooth"></i> عيادة نور الخير - الإدارة</h1>
+        <button class="btn-logout" id="logout-btn" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل الخروج</button>
+    </div>
+
+    <!-- Login Area -->
+    <div id="login-section">
+        <h2>تسجيل الدخول للدكتور</h2>
+        <p style="margin-bottom: 20px; color: #6b7280;">يرجى إدخال كلمة المرور للوصول للحجوزات</p>
+        <input type="password" id="admin-password" placeholder="كلمة المرور..." onkeypress="if(event.key === 'Enter') login()">
+        <button onclick="login()">دخول <i class="fa-solid fa-lock"></i></button>
+        <p id="login-error" style="color: #ef4444; margin-top: 15px; display: none;">كلمة المرور غير صحيحة!</p>
+    </div>
+
+    <!-- Dashboard Area -->
+    <div class="container" id="dashboard-section">
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>إجمالي الحجوزات</h3>
+                <div class="number" id="total-bookings">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>حجوزات هذا الشهر</h3>
+                <div class="number" id="month-bookings">0</div>
+            </div>
+        </div>
+        
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 15px;">
+            <h2><i class="fa-solid fa-calendar-days" style="color:var(--primary-color);"></i> جدول الحجوزات الواردة</h2>
+            <button onclick="fetchBookings()" style="background:none; border:none; cursor:pointer; color:var(--primary-color); font-size:1.1rem; display:flex; align-items:center; gap:5px;">
+                تحديث <i class="fa-solid fa-rotate-right"></i>
+            </button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>تاريخ التسجيل</th>
+                    <th>اسم المريض</th>
+                    <th>الخدمة المطلوبة</th>
+                    <th>تاريخ الموعد</th>
+                    <th>وقت الموعد</th>
+                    <th>ملاحظات</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="bookings-table-body">
+                <!-- Data will be populated here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        let currentPassword = '';
+
+        // Check if previously logged in
+        window.onload = () => {
+            const savedPassword = sessionStorage.getItem('admin_pass');
+            if(savedPassword) {
+                document.getElementById('admin-password').value = savedPassword;
+                login();
+            }
+        };
+
+        function login() {
+            const pass = document.getElementById('admin-password').value;
+            if(!pass) return;
+            
+            currentPassword = pass;
+            fetchBookings(true);
+        }
+
+        function logout() {
+            sessionStorage.removeItem('admin_pass');
+            currentPassword = '';
+            document.getElementById('admin-password').value = '';
+            document.getElementById('dashboard-section').style.display = 'none';
+            document.getElementById('logout-btn').style.display = 'none';
+            document.getElementById('login-section').style.display = 'block';
+        }
+
+        async function fetchBookings(isLoginAttempt = false) {
+            try {
+                const response = await fetch(`/api/bookings?password=${encodeURIComponent(currentPassword)}`);
+                
+                if (response.status === 401) {
+                    if (isLoginAttempt) {
+                        document.getElementById('login-error').style.display = 'block';
+                    }
+                    return;
+                }
+                
+                const bookings = await response.json();
+                
+                // If login successful
+                if (isLoginAttempt) {
+                    sessionStorage.setItem('admin_pass', currentPassword);
+                    document.getElementById('login-error').style.display = 'none';
+                    document.getElementById('login-section').style.display = 'none';
+                    document.getElementById('dashboard-section').style.display = 'block';
+                    document.getElementById('logout-btn').style.display = 'block';
+                }
+
+                renderBookings(bookings);
+                
+            } catch (error) {
+                console.error("Error fetching bookings:", error);
+                alert("حدث خطأ أثناء الاتصال بالخادم.");
+            }
+        }
+
+        function renderBookings(bookings) {
+            const tbody = document.getElementById('bookings-table-body');
+            tbody.innerHTML = '';
+            
+            document.getElementById('total-bookings').textContent = bookings.length;
+            
+            // Calculate this month bookings
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthlyCount = bookings.filter(b => {
+                const date = new Date(b.timestamp || b.date);
+                return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+            }).length;
+            
+            document.getElementById('month-bookings').textContent = monthlyCount;
+
+            if (bookings.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 30px; color:#6b7280;">لا توجد حجوزات حتى الآن..</td></tr>';
+                return;
+            }
+
+            const todayObj = new Date();
+            todayObj.setHours(0,0,0,0);
+
+            bookings.forEach(b => {
+                const tr = document.createElement('tr');
+                
+                // Color row based on date
+                if (b.date) {
+                    const bDateParts = b.date.split('-');
+                    if (bDateParts.length === 3) {
+                        const bDate = new Date(bDateParts[0], bDateParts[1] - 1, bDateParts[2]);
+                        bDate.setHours(0,0,0,0);
+                        if (bDate.getTime() === todayObj.getTime()) {
+                            tr.className = 'today-row';
+                        } else if (bDate.getTime() < todayObj.getTime()) {
+                            tr.className = 'past-row';
+                        } else {
+                            tr.className = 'future-row';
+                        }
+                    }
+                }
+                
+                // Formalize dates
+                let timestampStr = "غير متاح";
+                if(b.timestamp) {
+                    const ts = new Date(b.timestamp);
+                    timestampStr = ts.toLocaleDateString('ar-IQ') + ' - ' + ts.toLocaleTimeString('ar-IQ', {hour: '2-digit', minute:'2-digit'});
+                }
+                
+                // Formatting specific fields safely
+                const serviceStr = b.service || b.serviceType || 'غير محدد';
+                const notesStr = b.notes ? b.notes : '<span style="color:#aaa;">لا توجد</span>';
+                const bookingId = b.id || b.timestamp;
+                
+                tr.innerHTML = `
+                    <td style="font-size:0.9rem; color:#6b7280;">${timestampStr}</td>
+                    <td style="font-weight:bold; color:var(--text-main);">${b.name || b.patientName || 'غير مدرج'}</td>
+                    <td><span class="badge">${serviceStr}</span></td>
+                    <td style="font-weight:600; color:var(--text-main);">${b.date || 'غير محدد'}</td>
+                    <td style="color:var(--text-main);">${b.time || 'غير محدد'}</td>
+                    <td style="max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${b.notes || ''}">${notesStr}</td>
+                    <td>
+                        <button class="btn-delete" onclick="deleteBooking('${bookingId}')" title="حذف الحجز">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function deleteBooking(id) {
+            if(!confirm("هل أنت متأكد من مسح هذا الحجز نهائياً؟")) return;
+            
+            try {
+                const response = await fetch(`/api/bookings/${encodeURIComponent(id)}?password=${encodeURIComponent(currentPassword)}`, {
+                    method: 'DELETE'
+                });
+                
+                if(response.ok) {
+                    fetchBookings(); 
+                } else {
+                    alert("حدث خطأ، لم يتم حذف الحجز.");
+                }
+            } catch (error) {
+                console.error("Error deleting:", error);
+                alert("فشل الاتصال بالخادم.");
+            }
+        }
+    </script>
+</body>
+</html>

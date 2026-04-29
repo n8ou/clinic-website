@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيادة نور الخير لطب الأسنان والتجميل</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Library -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* CSS for the Chatbot Messages Structure */
+        .chatbot-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 15px;
+            overflow-y: auto;
+            flex-grow: 1;
+            background: #f8fafc;
+        }
+        .chatbot-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chatbot-messages::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .message {
+            max-width: 85%;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            padding: 12px 16px;
+            word-wrap: break-word;
+        }
+        .message.user-message {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 15px 15px 15px 0;
+            align-self: flex-end;
+            box-shadow: 0 2px 5px rgba(13,148,136,0.2);
+        }
+        .message.ai-message {
+            background: white;
+            color: var(--text-main);
+            border-radius: 15px 15px 0 15px;
+            align-self: flex-start;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        
+        .chatbot-window {
+            display: none;
+            flex-direction: column;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+        .chatbot-window.active {
+            display: flex !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-content">
+            <div class="logo">
+                <i class="fa-solid fa-tooth"></i>
+                <div>
+                    <h1>نور الخير</h1>
+                    <span>لطب وتجميل الأسنان</span>
+                </div>
+            </div>
+            
+            <button class="menu-toggle" id="mobile-menu-btn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            
+            <div class="nav-links">
+                <a href="#home">الرئيسية</a>
+                <a href="#about">من نحن</a>
+                <a href="#services">الخدمات</a>
+                <a href="#booking">حجز موعد</a>
+                <a href="#booking" class="btn-primary" style="display:inline-flex; width:max-content; padding: 0.5rem 1rem;">حجز سريع <i class="fa-solid fa-calendar-check"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container hero-content">
+            <div class="hero-text animate-up delay-1">
+                <h2>عيادة نور الخير بإشراف د.نور</h2>
+                <h1>ابتسامات رائعة<br>وأسنان أكثر صحة</h1>
+                <p>نعمل على توفير رعاية متطورة لأسنانك، من خلال فريق طبي متميز وتجهيزات حديثة لضمان لك ولعائلتك تجربة خالية من الألم ونتائج مذهلة.</p>
+                <div class="hero-buttons">
+                    <a href="#booking" class="btn-primary btn-large">احجز موعدك <i class="fa-solid fa-calendar-check" style="margin-right:8px;"></i></a>
+                    <a href="#services" class="btn-secondary btn-large">تصفح الخدمات <i class="fa-solid fa-arrow-left" style="margin-right:8px;"></i></a>
+                </div>
+            </div>
+            <div class="hero-image animate-fade delay-2">
+                <div class="tooth-illustration">
+                    <div class="glow"></div>
+                    <i class="fa-solid fa-tooth"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Wave Divider Bottom -->
+        <div class="wave-shape">
+            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 60C1200 60 1320 45 1380 37.5L1440 30V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="#ffffff"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about reveal" id="about">
+        <div class="container">
+            <div class="section-title">
+                <h2>من نحن</h2>
+                <div class="divider"></div>
+                <p>تعرف على عيادتنا وخدماتنا باحترافية</p>
+            </div>
+            <div class="about-grid">
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="صورة توضيحية لعيادة طب الأسنان">
+                </div>
+                <div class="about-text">
+                    <h3>صحتك وراحتك في مقدمة أولوياتنا</h3>
+                    <p>في عيادة نور الخير لطب وتجميل الأسنان، نقوم بتقديم أرقى الخدمات الطبية من خلال بيئة مريحة وودودة تهدف إلى تغيير المفهوم التقليدي والتخفيف من رهبة زيارة طبيب الأسنان.</p>
+                    <ul class="features-list">
+                        <li><i class="fa-solid fa-stethoscope"></i> استشارات دقيقة وموثوقة</li>
+                        <li><i class="fa-solid fa-shield-virus"></i> تعقيم دوري ومستمر للأدوات</li>
+                        <li><i class="fa-solid fa-laptop-medical"></i> أدوات وأجهزة حديثة</li>
+                        <li><i class="fa-solid fa-face-smile-wink"></i> طاقم طبي ذو خبرة ومهارة عالية</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services bg-light reveal" id="services">
+        <div class="container">
+            <div class="section-title">
+                <h2>خدماتنا الطبية والتجميلية</h2>
+                <div class="divider"></div>
+                <p>نقدم مجموعة واسعة من علاجات الأسنان المتطورة</p>
+            </div>
+            
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="icon-box"><i class="fa-solid fa-user-doctor"></i></div>
+                    <h3>استشارة عامة</h3>
+                    <p>كشف دقيق وتشخيص كامل لحالة الفم والأسنان، مع وضع خطط علاجية متكاملة.</p>
+                </div>
+                <div class="service-card">
+                    <div class="icon-box"><i class="fa-solid fa-tooth"></i></div>
+                    <h3>حشوات وعلاج عصب</h3>
+                    <p>علاج جذور وسحب العصب بخطوات خالية من الألم مع توفير أفضل خامات الحشوات.</p>
+                </div>
+                <div class="service-card">
+                    <div class="icon-box"><i class="fa-solid fa-implant"></i></div>
+                    <h3>زراعة أسنان</h3>
+                    <p>استخدام غرسات تركية وسويسرية ذات جودة ممتازة لتعويض الأسنان المفقودة.</p>
+                </div>
+                <div class="service-card">
+                    <div class="icon-box"><i class="fa-regular fa-face-smile-beam"></i></div>
+                    <h3>تجميل الأسنان (ابتسامة هوليود)</h3>
+                    <p>تصميم وتطبيق عدسات الأسنان لتحصل على ابتسامة مثالية ومشرقة.</p>
+                </div>
+                <div class="service-card">
+                    <div class="icon-box"><i class="fa-solid fa-teeth"></i></div>
+                    <h3>تقويم أسنان</h3>
+                    <p>معالجة مشاكل الاعوجاج وسوء الإطباق لمنحك أسناناً متراصة ومستقيمة.</p>
+                </div>
+                <div class="service-card">
+                    <div class="icon-box"><i class="fa-solid fa-spray-can-sparkles"></i></div>
+                    <h3>تبييض الأسنان</h3>
+                    <p>تبييض احترافي آمن يعمل على إزالة التصبغات وإعادة لمعان الأسنان الطبيعي.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section class="booking reveal" id="booking">
+        <div class="container">
+            <div class="booking-container">
+                <div class="booking-info">
+                    <h2>بادر بحجز موعدك</h2>
+                    <p>يسعدنا استقبالكم للإجابة عن أسئلتكم وتقديم الرعاية اللازمة. أرسل لنا بياناتك وسنتواصل معك بأقرب وقت لتأكيد الموعد.</p>
+                    
+                    <div class="contact-item">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <div>
+                            <h4>العنوان</h4>
+                            <p>العراق، بغداد، البلديات، شارع الحشد</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <i class="fa-solid fa-phone"></i>
+                        <div>
+                            <h4>للحجز والاستفسار مباشر (واتساب)</h4>
+                            <p class="ltr-input">+964 778 003 4783</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <i class="fa-solid fa-clock"></i>
+                        <div>
+                            <h4>أوقات الدوام</h4>
+                            <p>نعمل يومياً من 4:00 مساءً حتى 10:00 مساءً</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="booking-form-wrapper">
+                    <h3>نموذج الحجز الإلكتروني</h3>
+                    <br>
+                    <form id="booking-form">
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label for="patient-name">اسم المريض المعالج</label>
+                                <input type="text" id="patient-name" placeholder="أدخل اسمك الكريم" required>
+                            </div>
+                            <div class="form-group half">
+                                <label for="service-type">نوع الخدمة الطبية</label>
+                                <select id="service-type" required>
+                                    <option value="" disabled selected>--- اختر من القائمة ---</option>
+                                    <option value="استشارة عامة">استشارة عامة</option>
+                                    <option value="حشوات وعلاج عصب">حشوات وعلاج عصب</option>
+                                    <option value="زراعة أسنان تركي/سويسري">زراعة أسنان (تركي/سويسري)</option>
+                                    <option value="تجميل (ابتسامة هوليود)">تجميل (ابتسامة هوليود)</option>
+                                    <option value="تقويم أسنان">تقويم أسنان</option>
+                                    <option value="تبييض أسنان">تبييض أسنان</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label for="booking-date">تاريخ الموعد المفضل</label>
+                                <input type="date" id="booking-date" required>
+                            </div>
+                            <div class="form-group half">
+                                <label for="booking-time">الوقت المفضل (بين 4 و 10 م)</label>
+                                <input type="time" id="booking-time" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notes">ملاحظات إضافية</label>
+                            <textarea id="notes" rows="4" placeholder="هل تعاني من أي حالة طبية يجب أن نعلم بها؟"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-submit">
+                            حجز الآن عبر الموقع <i class="fa-solid fa-paper-plane" style="margin-right:8px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chatbot Wrapper for the website -->
+    <div class="chatbot-wrapper" style="position: fixed; bottom: 30px; left: 30px; z-index: 1000;">
+        <button id="chatbot-toggle" class="btn-primary" style="width: 65px; height: 65px; border-radius: 50%; display: flex; box-shadow: 0 5px 15px rgba(13,148,136,0.3); padding:0;">
+            <i class="fa-solid fa-comment-dots" style="font-size: 2rem;"></i>
+        </button>
+        
+        <div id="chatbot-window" class="chatbot-window" style="margin-bottom: 20px;">
+            <div class="chatbot-header" style="background: var(--gradient-primary); padding: 15px; color: white; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-user-doctor" style="font-size: 1.5rem;"></i>
+                    <h3 style="margin:0; font-family: 'Cairo', sans-serif; font-size: 1.1rem; color: white;">المساعد الذكي للعيادة</h3>
+                </div>
+                <button id="chatbot-close" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div id="chatbot-messages" class="chatbot-messages">
+                <div class="message ai-message">
+                    أهلاً بك في عيادة نور الخير! أنا المساعد الذكي، كيف يمكنني مساعدتك الآن؟
+                </div>
+            </div>
+            
+            <div style="padding: 15px; background: white; border-top: 1px solid #e2e8f0; display: flex; gap: 10px;">
+                <input type="text" id="chatbot-input" placeholder="اكتب سؤالك هنا لطرحه على الذكاء الاصطناعي..." style="flex: 1; padding: 10px; border-radius: 20px; border: 1px solid #e2e8f0; outline: none;">
+                <button id="chatbot-send" style="background: var(--primary-color); color: white; border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer;">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Area -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <div class="logo">
+                    <i class="fa-solid fa-tooth"></i>
+                    <h2>عيادة نور الخير</h2>
+                </div>
+                <p>وجهتك الأمثل لابتسامة صحية وجميلة! فريق متكامل بانتظارك من أجل تقديم أفضل مستويات العناية الطبية والتجميلية للأسنان.</p>
+                
+                <!-- Social Media Buttons (Assuming typical classes inside style.css) -->
+                <div class="social-links">
+                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://wa.me/9647780034783" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-links">
+                <h3>روابط هامة</h3>
+                <ul>
+                    <li><a href="#home">الرئيسية</a></li>
+                    <li><a href="#about">عن العيادة</a></li>
+                    <li><a href="#services">الخدمات العلاجية</a></li>
+                    <li><a href="#booking">طلب حجز موعد</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-contact">
+                <h3>اتصل بنا</h3>
+                <ul>
+                    <li><i class="fa-solid fa-location-dot"></i> البلديات، شارع الحشد، بغداد</li>
+                    <li><i class="fa-solid fa-phone"></i> <span style="direction: ltr; display: inline-block;">0778 003 4783</span></li>
+                    <li><i class="fa-solid fa-envelope"></i> info@nooralkhair.com</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <div class="container">
+                <p>جميع الحقوق محفوظة &copy; 2024 لعيادة نور الخير لطب الأسنان.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- App Main Script -->
+    <script src="script.js"></script>
+
+</body>
+</html>
